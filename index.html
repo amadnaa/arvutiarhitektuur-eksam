@@ -128,10 +128,18 @@ details.ex>:not(summary){max-width:68ch}
 .ov h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:8px}
 .ov .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:24px 0 48px}
 .ov .tips div{background:var(--card);box-shadow:var(--sh);padding:22px 24px;border-radius:14px;font-size:15px;line-height:1.65;color:var(--mut)}
-.ov .tips b{display:block;font:600 19px/1.3 "Source Serif 4",serif;margin-bottom:8px;color:var(--ink)}
+.ov .tips div>b{display:block;font:600 19px/1.3 "Source Serif 4",serif;margin-bottom:8px;color:var(--ink)}
 h3{font-size:22px}
 #lb{position:fixed;inset:0;background:rgba(10,20,20,.85);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
 #lb img{max-width:100%;max-height:100%;background:#fff;border-radius:10px}
+
+.star{margin-left:auto;background:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;color:var(--mut);min-height:32px}
+.star[aria-pressed=true]{color:#b7791f;border-color:#e2b552;background:color-mix(in srgb,#e2b552 12%,transparent)}
+.tag.w{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.ql{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ql li{background:var(--card);box-shadow:var(--sh);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14.5px}
+.ql li>span:nth-child(2){flex:1 1 300px}
+.ql .star{margin-left:0}
 </style>
 </head>
 <body>
@@ -153,7 +161,7 @@ h3{font-size:22px}
  <div>
   <div class="bar">
    <label>Teema <select id="l-topic"></select></label>
-   <label>Näita <select id="l-filter"><option value="all">kõik küsimused</option><option value="new">lahendamata</option><option value="wrong">valesti vastatud</option></select></label>
+   <label>Näita <select id="l-filter"><option value="all">kõik küsimused</option><option value="new">lahendamata</option><option value="wrong">vigade nimekiri</option><option value="star">tähistatud ★</option></select></label>
    <span class="pos" id="l-pos"></span>
   </div>
   <div class="card" id="l-card"></div>
@@ -177,14 +185,41 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+\n/g, '\n').trim(); };
 const TOPICS = [...new Set(Q.map(q => q.t))];
-const KEY = 'aar-progress-v1';
-let P = {}; try { P = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
-const mark = (id, ok) => { const p = P[id] || (P[id] = {r: 0, w: 0}); ok ? p.r++ : p.w++; p.s = ok ? 1 : 0; save(); stats(); };
+// Salvestus: brauserisse (localStorage) ja kui võimalik, ka kasutaja isiklikku andmebaasi (sünkroonib seadmete vahel).
+// Võtmed jäävad samaks, et uuendused edenemist ei kustutaks.
+const KEY = 'aar-progress-v1', SKEY = 'aar-stars-v1', WKEY = 'aar-wrong-v1', TKEY = 'aar-saved-at-v1';
+const ld = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+let P = ld(KEY, {}), S = ld(SKEY, {}), W = ld(WKEY, null), SAVED = ld(TKEY, 0);
+if (!W) { W = {}; for (const id in P) if (P[id].w > 0) W[id] = 1; }
+let DB = null, dbTimer = null;
+const save = () => {
+  SAVED = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(P)); localStorage.setItem(SKEY, JSON.stringify(S)); localStorage.setItem(WKEY, JSON.stringify(W)); localStorage.setItem(TKEY, SAVED); } catch (e) {}
+  if (DB) { clearTimeout(dbTimer); dbTimer = setTimeout(() => DB.set({P, S, W, t: SAVED}).catch(() => {}), 1200); }
+};
+const mark = (id, ok) => {
+  const p = P[id] || (P[id] = {r: 0, w: 0, k: 0});
+  if (ok) { p.r++; p.k = (p.k || 0) + 1; if (W[id] && p.k >= 2) delete W[id]; } else { p.w++; p.k = 0; W[id] = 1; }
+  p.s = ok ? 1 : 0; save(); stats();
+};
+const star = id => { S[id] ? delete S[id] : (S[id] = 1); save(); stats(); };
+(async () => {
+  try {
+    const db = await window.claude?.use?.('db'), user = await window.claude?.use?.('user');
+    if (!db || !user) return;
+    const ref = db.doc('data/users/' + (await user.id()) + '/state');
+    const snap = await ref.get();
+    if (snap.exists && !snap.metadata?.fromCache) {
+      const d = snap.data();
+      if ((d.t || 0) > SAVED) { P = JSON.parse(JSON.stringify(d.P || {})); S = {...(d.S || {})}; W = {...(d.W || {})}; SAVED = d.t; try { localStorage.setItem(KEY, JSON.stringify(P)); localStorage.setItem(SKEY, JSON.stringify(S)); localStorage.setItem(WKEY, JSON.stringify(W)); localStorage.setItem(TKEY, SAVED); } catch (e) {} stats(); if (!$('v-over').hidden) overDraw(); }
+      DB = ref; if ((d.t || 0) < SAVED) save();
+    } else if (!snap.exists && !snap.metadata?.fromCache) { DB = ref; if (SAVED) save(); }
+  } catch (e) {}
+})();
 
 function stats() {
   const done = Q.filter(q => P[q.id]).length, ok = Q.filter(q => P[q.id]?.s === 1).length;
-  $('stats').innerHTML = `<div><b>${Q.length}</b>küsimust</div><div><b>${done}</b>proovitud</div><div><b>${ok}</b>viimati õigesti</div>`;
+  $('stats').innerHTML = `<div><b>${Q.length}</b>küsimust</div><div><b>${done}</b>proovitud</div><div><b>${ok}</b>viimati õigesti</div><div><b>${Object.keys(W).filter(id => Q.some(q => q.id === id)).length}</b>vigade nimekirjas</div><div><b>${Object.keys(S).length}</b>tähistatud</div>`;
 }
 
 // ---------- vastuste kontroll ----------
@@ -236,11 +271,11 @@ const L = {queue: [], i: 0, cur: null, st: {}, checked: false};
 $('l-topic').innerHTML = `<option value="">Kõik teemad</option>` + TOPICS.map(t => `<option>${esc(t)}</option>`).join('');
 function buildQueue() {
   const t = $('l-topic').value, f = $('l-filter').value;
-  let list = Q.filter(q => (!t || q.t === t) && (f === 'all' || (f === 'new' && !P[q.id]) || (f === 'wrong' && P[q.id]?.s === 0)));
+  let list = Q.filter(q => (!t || q.t === t) && (f === 'all' || (f === 'new' && !P[q.id]) || (f === 'wrong' && W[q.id]) || (f === 'star' && S[q.id])));
   L.queue = shuffle(list); L.i = 0; loadL();
 }
 function loadL(variant) {
-  if (!L.queue.length) { $('l-card').innerHTML = `<h2>Siin pole hetkel küsimusi</h2><p>${$('l-filter').value === 'wrong' ? 'Sul pole valesti vastatud küsimusi – tubli!' : 'Vali teine teema või filter.'}</p>`; $('l-pos').textContent = ''; L.cur = null; return; }
+  if (!L.queue.length) { $('l-card').innerHTML = `<h2>Siin pole hetkel küsimusi</h2><p>${{wrong: 'Vigade nimekiri on tühi – tubli! Siia lisanduvad küsimused, millele vastad valesti.', star: 'Sa pole veel ühtegi küsimust tähistanud. Vajuta küsimuse juures „☆ Tähista“.'}[$('l-filter').value] || 'Vali teine teema või filter.'}</p>`; $('l-pos').textContent = ''; L.cur = null; return; }
   const orig = L.queue[L.i];
   L.cur = variant ? GEN[orig.gen](orig) : orig; L.st = {}; L.checked = false; drawL();
 }
@@ -248,12 +283,14 @@ function drawL() {
   const q = L.cur, orig = L.queue[L.i], p = P[orig.id];
   $('l-pos').textContent = `${L.i + 1} / ${L.queue.length}`;
   const hist = p ? `<span>sinu ajalugu: ${p.r}× õigesti, ${p.w}× valesti</span>` : '';
-  $('l-card').innerHTML = `<div class="meta"><span class="tag">${esc(q.t)}</span><span>${esc(q.src)}</span>${q.variant ? '<span class="tag v">uued numbrid</span>' : ''}${hist}</div>
+  const wr = W[orig.id] ? `<span class="tag w">vigade nimekirjas</span>` : '';
+  $('l-card').innerHTML = `<div class="meta"><span class="tag">${esc(q.t)}</span><span>${esc(q.src)}</span>${q.variant ? '<span class="tag v">uued numbrid</span>' : ''}${wr}${hist}<button class="star" id="l-star" aria-pressed="${!!S[orig.id]}">${S[orig.id] ? '★ Tähistatud' : '☆ Tähista'}</button></div>
    ${renderQ(q, 'l', L.st)}
    <div class="btns"><button class="b p" id="l-check">Kontrolli</button><button class="b" id="l-show">Näita lahendust</button>${orig.gen && GEN[orig.gen] ? '<button class="b" id="l-var">Sama ülesanne, uued numbrid</button>' : ''}<button class="b r" id="l-next">Järgmine →</button></div>
    <div id="l-fb"></div>
    <details class="ex" id="l-ex"><summary>Lahenduskäik</summary>${q.ex}</details>`;
   $('l-check').onclick = () => checkL();
+  $('l-star').onclick = () => { star(orig.id); const on = !!S[orig.id]; $('l-star').setAttribute('aria-pressed', on); $('l-star').textContent = on ? '★ Tähistatud' : '☆ Tähista'; };
   $('l-show').onclick = () => { $('l-ex').open = true; $('l-ex').scrollIntoView({block: 'nearest'}); };
   $('l-next').onclick = () => { L.i = (L.i + 1) % L.queue.length; if (L.i === 0) L.queue = shuffle(L.queue); loadL(); };
   if ($('l-var')) $('l-var').onclick = () => loadL(true);
@@ -262,9 +299,9 @@ function drawL() {
 function checkL() {
   const q = L.cur, r = readR(q, 'l'); L.st.r = r;
   const ok = check(q, r);
-  if (!L.checked && !q.variant) mark(L.queue[L.i].id, ok);
+  if (!L.checked) mark(L.queue[L.i].id, ok);
   L.checked = true;
-  $('l-fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? 'Õige!' : 'Vale.'}<span class="c">Õige vastus: <b>${esc(correctText(q))}</b></span></div>`;
+  $('l-fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? 'Õige!' : 'Vale.'}<span class="c">Õige vastus: <b>${esc(correctText(q))}</b></span>${ok ? (W[L.queue[L.i].id] ? '<span class="c">Vigade nimekirjast eemaldub see pärast 2 õiget vastust järjest.</span>' : '') : '<span class="c">Lisatud vigade nimekirja.</span>'}</div>`;
   if (q.type === 'single' || q.type === 'multi') document.querySelectorAll('#l-ans .opt').forEach(o => { const i = +o.dataset.i, right = q.type === 'single' ? i === q.ans : q.ans.includes(i); if (right) o.classList.add('right'); else if (o.querySelector('input').checked) o.classList.add('wrong'); });
   if (!ok) $('l-ex').open = true;
 }
@@ -307,16 +344,19 @@ let T = null;
 function testSetup() {
   const v = $('v-test');
   v.innerHTML = `<div class="t-setup card"><h2 class="big">Testi ennast</h2><p>Küsimused tulevad juhuslikus järjekorras, ilma lahenduskäikudeta. Tulemuse ja lahendused näed lõpus.</p>
+   <label>Millised küsimused<br><select id="t-src"><option value="all">kõik küsimused</option><option value="wrong">ainult vigade nimekiri (${Object.keys(W).length})</option><option value="star">ainult tähistatud (${Object.keys(S).length})</option></select></label>
    <label>Teema<br><select id="t-topic"><option value="">Kõik teemad</option>${TOPICS.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
    <div><label for="t-n">Küsimuste arv</label><div class="range"><input type="range" id="t-r" min="1" max="${Q.length}" value="20"><input type="number" id="t-n" min="1" max="${Q.length}" value="20" style="width:6em"><button class="b" id="t-all">Kõik</button></div></div>
    <label class="opt" style="max-width:520px"><input type="checkbox" id="t-var" checked><span><b>Uued numbrid</b> – arvutusülesanded tulevad muudetud arvudega, nagu eksamil. Nii ei saa vastust peast mäletada.</span></label>
    <div class="btns"><button class="b r" id="t-go">Alusta testi</button></div></div>`;
-  const sync = n => { const max = Q.filter(q => !$('t-topic').value || q.t === $('t-topic').value).length; n = Math.max(1, Math.min(max, +n || 1)); $('t-r').max = max; $('t-n').max = max; $('t-r').value = n; $('t-n').value = n; };
+  const pool = () => Q.filter(q => (!$('t-topic').value || q.t === $('t-topic').value) && ($('t-src').value === 'all' || ($('t-src').value === 'wrong' ? W[q.id] : S[q.id])));
+  const sync = n => { const max = Math.max(1, pool().length); n = Math.max(1, Math.min(max, +n || 1)); $('t-r').max = max; $('t-n').max = max; $('t-r').value = n; $('t-n').value = n; };
   $('t-r').oninput = () => sync($('t-r').value); $('t-n').onchange = () => sync($('t-n').value);
-  $('t-all').onclick = () => sync(1e9); $('t-topic').onchange = () => sync($('t-n').value);
+  $('t-all').onclick = () => sync(1e9); $('t-topic').onchange = () => sync($('t-n').value); $('t-src').onchange = () => sync(1e9);
   $('t-go').onclick = () => {
     const t = $('t-topic').value, n = +$('t-n').value, vr = $('t-var').checked;
-    const qs = shuffle(Q.filter(q => !t || q.t === t)).slice(0, n).map(q => (vr && q.gen && GEN[q.gen]) ? GEN[q.gen](q) : q);
+    if (!pool().length) { $('t-go').textContent = 'Valikus pole küsimusi'; return; }
+    const qs = shuffle(pool()).slice(0, n).map(q => (vr && q.gen && GEN[q.gen]) ? GEN[q.gen](q) : q);
     T = {qs, i: 0, st: qs.map(() => ({})), done: false}; testDraw();
   };
 }
@@ -334,31 +374,39 @@ function testDraw() {
 function testEnd() {
   T.done = true;
   const res = T.qs.map((q, i) => ({q, r: T.st[i].r, ok: check(q, T.st[i].r)}));
-  res.forEach(x => { if (!x.q.variant) mark(x.q.id, x.ok); });
+  res.forEach(x => mark(x.q.id, x.ok));
   const n = res.filter(x => x.ok).length, pct = Math.round(n / res.length * 100);
   const by = TOPICS.map(t => { const a = res.filter(x => x.q.t === t); return {t, n: a.length, ok: a.filter(x => x.ok).length}; }).filter(x => x.n);
   const wrongIds = res.filter(x => !x.ok).map(x => x.q.id);
   $('v-test').innerHTML = `<div class="score"><div class="n">${pct}%</div><div><h2>${n} / ${res.length} õigesti</h2><p>${pct >= 90 ? 'Väga hea – oled eksamiks valmis.' : pct >= 51 ? 'Hea algus. Vaata vead üle ja korda neid.' : 'Vaata lahenduskäigud allpool läbi ja harjuta Õpi-režiimis.'}</p>
    <div class="btns"><button class="b r" id="t-again">Uus test</button>${wrongIds.length ? '<button class="b p" id="t-wrong">Korda valesti vastatuid</button>' : ''}</div></div></div>
    <h3 style="margin-bottom:18px">Teemade kaupa</h3><div class="tb">${by.map(x => `<span>${esc(x.t)}</span><div class="bk"><i style="width:${x.ok / x.n * 100}%"></i></div><span>${x.ok}/${x.n}</span>`).join('')}</div>
-   <h3 style="margin:48px 0 18px">Kõik vastused</h3>${res.map((x, i) => `<div class="rv"><h4><span class="mk ${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'}</span>${i + 1}. ${esc(x.q.t)}</h4><div class="qtext">${x.q.q}</div>${x.q.img ? `<figure data-img="img/${x.q.img}.jpg"><img src="img/${x.q.img}.jpg" alt="Küsimuse joonis" loading="lazy"></figure>` : ''}<p class="yours">Sinu vastus: ${esc(respText(x.q, x.r))}<br>Õige vastus: <b style="color:var(--ink)">${esc(correctText(x.q))}</b></p><details class="ex" ${x.ok ? '' : 'open'}><summary>Lahenduskäik</summary>${x.q.ex}</details></div>`).join('')}`;
+   <h3 style="margin:48px 0 18px">Kõik vastused</h3>${res.map((x, i) => `<div class="rv"><h4><span class="mk ${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'}</span>${i + 1}. ${esc(x.q.t)}<button class="star" data-star="${x.q.id}" aria-pressed="${!!S[x.q.id]}">${S[x.q.id] ? '★ Tähistatud' : '☆ Tähista'}</button></h4><div class="qtext">${x.q.q}</div>${x.q.img ? `<figure data-img="img/${x.q.img}.jpg"><img src="img/${x.q.img}.jpg" alt="Küsimuse joonis" loading="lazy"></figure>` : ''}<p class="yours">Sinu vastus: ${esc(respText(x.q, x.r))}<br>Õige vastus: <b style="color:var(--ink)">${esc(correctText(x.q))}</b></p><details class="ex" ${x.ok ? '' : 'open'}><summary>Lahenduskäik</summary>${x.q.ex}</details></div>`).join('')}`;
   $('t-again').onclick = () => { T = null; testSetup(); };
+  $('v-test').querySelectorAll('[data-star]').forEach(b => b.onclick = () => { star(b.dataset.star); const on = !!S[b.dataset.star]; b.setAttribute('aria-pressed', on); b.textContent = on ? '★ Tähistatud' : '☆ Tähista'; });
   if ($('t-wrong')) $('t-wrong').onclick = () => { const qs = shuffle(res.filter(x => !x.ok).map(x => x.q)); T = {qs, i: 0, st: qs.map(() => ({})), done: false}; testDraw(); };
   scrollTo(0, 0);
 }
 
 // ---------- ÜLEVAADE ----------
+const lst = (title, f, qs, empty) => `<h2 style="margin-top:44px">${title} <small style="font-size:18px;color:var(--mut)">(${qs.length})</small></h2>
+   ${qs.length ? `<div class="btns" style="margin:12px 0 16px"><button class="b r" data-go="${f}">Õpi neid</button></div><ul class="ql">${qs.map(q => `<li><span class="tag">${esc(q.t)}</span><span>${esc(strip(q.q).slice(0, 140))}${strip(q.q).length > 140 ? '…' : ''}</span>${f === 'star' ? `<button class="star" data-unstar="${q.id}">Eemalda ★</button>` : `<small class="pos">${P[q.id]?.w || 0}× valesti</small>`}</li>`).join('')}</ul>` : `<p class="pos">${empty}</p>`}`;
 function overDraw() {
   const rows = TOPICS.map(t => { const a = Q.filter(q => q.t === t); return {t, n: a.length, tried: a.filter(q => P[q.id]).length, ok: a.filter(q => P[q.id]?.s === 1).length}; });
   $('v-over').innerHTML = `<div class="ov"><h2>Kuidas seda kõige tõhusamalt kasutada</h2>
    <div class="tips"><div><b>1. Õpi teema kaupa</b>Vali Õpi-vaates üks teema. Proovi enne ise vastata ja alles siis ava lahenduskäik – meenutamine jätab asja paremini meelde kui lugemine.</div>
    <div><b>2. Uued numbrid</b>Eksamil on samad ülesandetüübid teiste arvudega. Kui said vastuse õigeks, vajuta „Sama ülesanne, uued numbrid“ ja lahenda veel 2–3 korda.</div>
-   <div><b>3. Korda vigu</b>Filter „valesti vastatud“ näitab ainult neid, mis läksid viimati valesti. Tee neid järgmisel päeval uuesti.</div>
-   <div><b>4. Proovieksam</b>Paar päeva enne eksamit tee Testi-vaates kõik küsimused uute numbritega. Eesmärk: üle 90%.</div></div>
-   <h2>Edenemine teemade kaupa</h2><p class="pos">Salvestub ainult selles brauseris. Tulp näitab viimati õigesti vastatud küsimuste osa.</p>
+   <div><b>3. Korda vigu</b>Iga valesti vastatud küsimus läheb <strong style="color:var(--ink)">vigade nimekirja</strong> ja püsib seal, kuni vastad sellele 2 korda järjest õigesti. Vali Õpi-vaates „vigade nimekiri“ või tee testi ainult vigadest.</div>
+   <div><b>4. Tähista raskeid</b>Vajuta küsimuse juures „☆ Tähista“, kui tahad seda hiljem üle vaadata. Tähistatud küsimused leiad filtrist „tähistatud“ ja allpool.</div>
+   <div><b>5. Proovieksam</b>Paar päeva enne eksamit tee Testi-vaates kõik küsimused uute numbritega. Eesmärk: üle 90%.</div></div>
+   <h2>Edenemine teemade kaupa</h2><p class="pos">${DB ? 'Edenemine, vead ja tähised salvestuvad sinu Claude\'i kontole ja brauserisse – need säilivad ka lehe uuendamisel ning on samad igas seadmes.' : 'Edenemine, vead ja tähised salvestuvad selles brauseris ja säilivad lehe uuendamisel.'} Tulp näitab viimati õigesti vastatud küsimuste osa.</p>
    <div class="tb" style="margin-top:12px">${rows.map(x => `<span>${esc(x.t)} <small style="color:var(--mut)">(${x.n})</small></span><div class="bk"><i style="width:${x.ok / x.n * 100}%"></i></div><span>${x.ok}/${x.n}</span>`).join('')}</div>
-   <div class="btns" style="margin-top:24px"><button class="b" id="o-reset">Nulli minu edenemine</button><span class="pos" id="o-msg"></span></div></div>`;
-  $('o-reset').onclick = e => { if (e.target.dataset.c) { P = {}; save(); stats(); overDraw(); } else { e.target.dataset.c = 1; e.target.textContent = 'Kindel? Vajuta uuesti'; } };
+   ${lst('Tähistatud küsimused', 'star', Q.filter(q => S[q.id]), 'Siia tulevad küsimused, mille tähistad ☆-ga.')}
+   ${lst('Vigade nimekiri', 'wrong', Q.filter(q => W[q.id]), 'Vigu pole – siia lisanduvad küsimused, millele vastad valesti.')}
+   <div class="btns" style="margin-top:24px"><button class="b" id="o-reset">Nulli edenemine ja vigade nimekiri</button><span class="pos" id="o-msg"></span></div></div>`;
+  $('v-over').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { $('l-topic').value = ''; $('l-filter').value = b.dataset.go; buildQueue(); show('learn'); });
+  $('v-over').querySelectorAll('[data-unstar]').forEach(b => b.onclick = () => { star(b.dataset.unstar); overDraw(); });
+  $('o-reset').onclick = e => { if (e.target.dataset.c) { P = {}; W = {}; save(); stats(); overDraw(); } else { e.target.dataset.c = 1; e.target.textContent = 'Kindel? Vajuta uuesti'; } };
 }
 
 // ---------- vaated ----------
