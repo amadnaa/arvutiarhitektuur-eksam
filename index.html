@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arvutiarhitektuuri eksamiks</title>
+<meta name="claude:search" content="Õppevahend aine Arvuti arhitektuur ja riistvara I eksamiks: kõik Moodle'i kontrolltööde küsimused koos peidetud lahenduskäikudega. Õpi-režiimis tulevad küsimused segamini, saab küsida selgitust vestlusaknas ja harjutada samu ülesandeid uute numbritega; testi-režiimis valid küsimuste arvu ja näed tulemust lõpus. Sarnane flashcard- või kordamisrakendusega.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f5,#0f1719);--card:light-dark(#ffffff,#162124);--ink:light-dark(#1d2426,#e9eeef);--mut:light-dark(#6a7578,#93a3a7);--hd:light-dark(#1f5c60,#163f42);--red:light-dark(#c8694e,#f09a7f);--sl:light-dark(#2b7377,#7cc3c6);--pan:light-dark(#eef3f2,#1c2b2e);--line:light-dark(#e1e7e6,#26373a);--ok:light-dark(#2f7d4f,#6fd39a);--bad:light-dark(#b8433a,#ff8a80);--sh:0 1px 2px rgba(20,40,40,.05),0 8px 28px rgba(20,40,40,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.7 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.15;margin:0;letter-spacing:-.01em}
+code,pre{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.9em}
+code{background:var(--pan);padding:1px 6px;border-radius:4px}
+pre{background:var(--pan);padding:14px 16px;border-radius:10px;overflow-x:auto;white-space:pre;line-height:1.55}
+pre code{background:none;padding:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sl);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--hd);color:#fff;padding:36px max(5vw,20px) 0}
+header .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;max-width:1180px;margin:0 auto}
+header h1{font-size:clamp(30px,4vw,44px);font-weight:600}
+header p{margin:8px 0 0;opacity:.78;font-size:15px;letter-spacing:.01em}
+.stats{display:flex;gap:28px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.75)}
+.stats b{font:600 26px/1 "Source Serif 4",serif;display:block;color:#fff;margin-bottom:4px}
+nav{display:flex;gap:28px;max-width:1180px;margin:28px auto 0;overflow-x:auto}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:rgba(255,255,255,.72);padding:12px 0 14px;font-weight:500;font-size:15px;min-height:44px;white-space:nowrap;transition:color .15s,border-color .15s}
+nav button:hover{color:#fff}
+nav button[aria-selected=true]{color:#fff;border-color:#fff}
+main{max-width:1180px;margin:0 auto;padding:40px max(5vw,20px) 80px}
+
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:40px;align-items:start}
+@media(max-width:960px){.learn{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:22px}
+.bar label{font-size:13px;color:var(--mut);display:flex;gap:10px;align-items:center}
+select,input[type=number],input[type=text]{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;font-size:16px;transition:border-color .15s}
+select:hover,input:hover{border-color:var(--mut)}
+.pos{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:clamp(22px,4vw,40px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--mut);margin-bottom:18px}
+.tag{background:var(--pan);color:var(--sl);padding:3px 12px;border-radius:99px;font-size:12.5px;font-weight:500}
+.tag.v{background:var(--sl);color:#fff}
+.qtext{font:400 19px/1.65 "Source Serif 4",Georgia,serif;max-width:68ch}
+.qtext b{font-weight:600}
+.qtext pre,.qtext code{font-size:14.5px}
+.qtext small{font-family:Inter,sans-serif;font-size:14px;color:var(--mut)}
+.qtext table,.ex table{border-collapse:collapse;margin:12px 0;font:14.5px/1.5 Inter,sans-serif}
+.qtext td,.qtext th,.ex td,.ex th{border-bottom:1px solid var(--line);padding:6px 14px 6px 0;text-align:left}
+.ex table{display:block;overflow-x:auto}
+figure{margin:22px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:zoom-in;max-width:100%}
+figure img{display:block;max-width:100%;height:auto;margin:auto;max-height:440px}
+figure figcaption{font-size:12px;color:#7b8587;text-align:center;margin-top:6px}
+.ans{margin:26px 0 8px;display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;border:1px solid var(--line);border-radius:12px;cursor:pointer;min-height:48px;transition:border-color .15s,background .15s;line-height:1.5}
+.opt:hover{border-color:var(--sl)}
+.opt:has(input:checked){border-color:var(--sl);background:var(--pan)}
+.opt input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--sl)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,transparent)}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,transparent)}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.row span{min-width:2.2em;font-weight:500;color:var(--mut)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.b{border:1px solid var(--line);border-radius:10px;padding:10px 20px;min-height:44px;font-weight:500;font-size:15px;background:var(--card);transition:background .15s,border-color .15s}
+.b:hover{border-color:var(--mut)}
+.b.p{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.b.r{background:var(--sl);border-color:var(--sl);color:#fff}
+.b.r:hover,.b.p:hover{filter:brightness(1.1)}
+.b:disabled{opacity:.4;cursor:default}
+.fb{margin-top:20px;padding:14px 18px;border-radius:12px;font-weight:600}
+.fb.ok{background:color-mix(in srgb,var(--ok) 10%,transparent);color:var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--bad) 9%,transparent);color:var(--bad)}
+.fb .c{color:var(--ink);font-weight:400;display:block;margin-top:4px}
+details.ex{margin-top:20px;border-top:1px solid var(--line);padding-top:4px}
+details.ex summary{cursor:pointer;font-weight:500;padding:12px 0;color:var(--sl);min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+details.ex summary::before{content:"+";font-size:20px;line-height:1;width:20px}
+details.ex[open] summary::before{content:"–"}
+details.ex>:not(summary){max-width:68ch}
+.ex p,.ex li{margin:0 0 10px}
+.ex ol,.ex ul{padding-left:22px}
+.ex .warn{color:var(--bad);font-size:15px;background:color-mix(in srgb,var(--bad) 7%,transparent);padding:10px 14px;border-radius:10px}
+.ex .note{color:var(--mut);font-size:14.5px;border-left:2px solid var(--line);padding-left:14px}
+
+#chat{position:sticky;top:20px;background:var(--card);border-radius:16px;box-shadow:var(--sh);display:flex;flex-direction:column;max-height:calc(100vh - 40px);min-height:440px}
+@media(max-width:960px){#chat{position:static;max-height:none}}
+#chat h3{font-size:21px;padding:22px 22px 4px}
+#chat .sub{font-size:13.5px;color:var(--mut);padding:0 22px 16px;margin:0;border-bottom:1px solid var(--line);line-height:1.5}
+#msgs{flex:1;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px;min-height:160px}
+.m{padding:11px 15px;border-radius:14px;white-space:pre-wrap;font-size:15px;line-height:1.6;max-width:92%}
+.m.u{align-self:flex-end;background:var(--sl);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--pan);border-bottom-left-radius:4px}
+.m.e{color:var(--bad);background:transparent;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 14px}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 14px;font-size:13px;min-height:36px;color:var(--sl)}
+.chips button:hover{border-color:var(--sl)}
+#chat form{display:flex;gap:10px;padding:16px 22px 20px;border-top:1px solid var(--line)}
+#chat textarea{flex:1;resize:none;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);min-height:44px}
+
+.t-setup{max-width:620px;display:grid;gap:26px}
+.t-setup.card{max-width:680px}
+.t-setup .big{font-size:clamp(28px,3.5vw,38px)}
+.t-setup p{margin:0;color:var(--mut)}
+.t-setup>label{font-size:14px;color:var(--mut)}
+.t-setup>label select{margin-top:8px;color:var(--ink)}
+.range{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.range input[type=range]{flex:1;min-width:160px;accent-color:var(--sl);height:44px}
+.prog{height:4px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 22px}
+.prog i{display:block;height:100%;background:var(--sl);transition:width .3s}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 36px;align-items:center;margin-bottom:40px}
+.score .n{font:600 clamp(60px,9vw,104px)/1 "Source Serif 4",serif;color:var(--sl)}
+.score h2{font-size:28px}.score p{color:var(--mut);margin:6px 0 0}
+.tb{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:10px 18px;align-items:center;font-size:14.5px}
+.tb .bk{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.tb .bk i{display:block;height:100%;background:var(--sl);border-radius:99px}
+.tb>span:nth-child(3n){text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.tb{grid-template-columns:minmax(0,1fr) 4.5em}.tb .bk{grid-column:1/-1;order:3}}
+.rv{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:24px 28px;margin-bottom:16px}
+.rv h4{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--mut);display:flex;gap:10px;align-items:baseline}
+.rv .mk{font-weight:700;font-size:16px}.rv .mk.ok{color:var(--ok)}.rv .mk.no{color:var(--bad)}
+.rv .yours{font-size:14.5px;color:var(--mut);margin:14px 0 0}
+.ov{max-width:900px}
+.ov h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:8px}
+.ov .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:24px 0 48px}
+.ov .tips div{background:var(--card);box-shadow:var(--sh);padding:22px 24px;border-radius:14px;font-size:15px;line-height:1.65;color:var(--mut)}
+.ov .tips b{display:block;font:600 19px/1.3 "Source Serif 4",serif;margin-bottom:8px;color:var(--ink)}
+h3{font-size:22px}
+#lb{position:fixed;inset:0;background:rgba(10,20,20,.85);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+#lb img{max-width:100%;max-height:100%;background:#fff;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1>Arvuti arhitektuur ja riistvara I</h1><p>Kõik Moodle'i kontrolltööde küsimused · eksam 29.12</p></div>
+  <div class="stats" id="stats"></div>
+ </div>
+ <nav role="tablist">
+  <button role="tab" id="tab-learn" aria-selected="true">Õpi</button>
+  <button role="tab" id="tab-test" aria-selected="false">Testi ennast</button>
+  <button role="tab" id="tab-over" aria-selected="false">Teemad ja edenemine</button>
+ </nav>
+</header>
+
+<main id="app">
+
+<section id="v-learn" class="learn">
+ <div>
+  <div class="bar">
+   <label>Teema <select id="l-topic"></select></label>
+   <label>Näita <select id="l-filter"><option value="all">kõik küsimused</option><option value="new">lahendamata</option><option value="wrong">valesti vastatud</option></select></label>
+   <span class="pos" id="l-pos"></span>
+  </div>
+  <div class="card" id="l-card"></div>
+ </div>
+ <aside id="chat"></aside>
+</section>
+
+<section id="v-test" hidden></section>
+<section id="v-over" hidden></section>
+</main>
+
+<div id="lb" hidden></div>
+
+<script src="questions-a.js"></script>
+<script src="questions-b.js"></script>
+<script src="gen.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+\n/g, '\n').trim(); };
+const TOPICS = [...new Set(Q.map(q => q.t))];
+const KEY = 'aar-progress-v1';
+let P = {}; try { P = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+const mark = (id, ok) => { const p = P[id] || (P[id] = {r: 0, w: 0}); ok ? p.r++ : p.w++; p.s = ok ? 1 : 0; save(); stats(); };
+
+function stats() {
+  const done = Q.filter(q => P[q.id]).length, ok = Q.filter(q => P[q.id]?.s === 1).length;
+  $('stats').innerHTML = `<div><b>${Q.length}</b>küsimust</div><div><b>${done}</b>proovitud</div><div><b>${ok}</b>viimati õigesti</div>`;
+}
+
+// ---------- vastuste kontroll ----------
+const norm = s => String(s).toLowerCase().normalize('NFC').replace(/[\s'"`’]/g, '').replace(/,/g, '.').replace(/^0x/, '').replace(/[₀-₉]+$/, '');
+function check(q, r) {
+  if (q.type === 'text') {
+    if (r == null || String(r).trim() === '') return false;
+    if (q.num) { const v = parseFloat(norm(r).replace(/[^0-9.\-]/g, '')); return !isNaN(v) && Math.abs(v - q.num[0]) <= q.num[1]; }
+    return (q.acc || []).concat(q.a).map(norm).includes(norm(r));
+  }
+  if (q.type === 'single') return r === q.ans;
+  if (q.type === 'multi') { const a = (r || []).slice().sort().join(), b = q.ans.slice().sort().join(); return a === b; }
+  if (q.type === 'order') return Array.isArray(r) && r.length === q.items.length && r.every((v, i) => v === q.items[i]);
+  if (q.type === 'match') return Array.isArray(r) && r.every((v, i) => v === q.ans[i]);
+  return false;
+}
+const correctText = q => q.type === 'text' ? q.a : q.type === 'single' ? q.opts[q.ans] : q.type === 'multi' ? q.ans.map(i => q.opts[i]).join('; ') : q.type === 'order' ? q.items.map((x, i) => `${i + 1}. ${x}`).join(', ') : q.items.map((x, i) => `${x} → ${q.choices[q.ans[i]]}`).join('; ');
+const respText = (q, r) => { if (r == null || (Array.isArray(r) && !r.length)) return '(vastamata)'; if (q.type === 'text') return r; if (q.type === 'single') return q.opts[r]; if (q.type === 'multi') return r.map(i => q.opts[i]).join('; '); if (q.type === 'order') return r.map((x, i) => `${i + 1}. ${x || '–'}`).join(', '); return q.items.map((x, i) => `${x} → ${r[i] == null ? '–' : q.choices[r[i]]}`).join('; '); };
+
+// ---------- küsimuse joonistamine ----------
+function renderQ(q, pfx, state) {
+  const fig = q.img ? `<figure data-img="img/${q.img}.jpg"><img src="img/${q.img}.jpg" alt="Küsimuse joonis" loading="lazy"><figcaption>Klõpsa suurendamiseks</figcaption></figure>` : '';
+  let a = '';
+  if (q.type === 'text') a = `<input type="text" id="${pfx}-in" autocomplete="off" spellcheck="false" placeholder="Sinu vastus" value="${esc(state.r ?? '')}">`;
+  if (q.type === 'single' || q.type === 'multi') {
+    const ord = state.ord || (state.ord = q.opts.map((_, i) => i));
+    a = ord.map(i => `<label class="opt" data-i="${i}"><input type="${q.type === 'single' ? 'radio' : 'checkbox'}" name="${pfx}-o" value="${i}" ${q.type === 'single' ? (state.r === i ? 'checked' : '') : ((state.r || []).includes(i) ? 'checked' : '')}><span>${esc(q.opts[i])}</span></label>`).join('');
+  }
+  if (q.type === 'order') {
+    const sh = state.sh || (state.sh = shuffle(q.items));
+    a = q.items.map((_, k) => `<div class="row"><span>${k + 1}.</span><select id="${pfx}-s${k}"><option value="">Vali…</option>${sh.map(x => `<option ${state.r?.[k] === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`).join('');
+  }
+  if (q.type === 'match') a = q.items.map((x, k) => `<div class="row"><span style="min-width:9em">${esc(x)}</span><select id="${pfx}-s${k}"><option value="">Vali…</option>${q.choices.map((c, j) => `<option value="${j}" ${state.r?.[k] === j ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`).join('');
+  const hint = q.type === 'multi' ? '<div class="pos">Vali üks või mitu</div>' : '';
+  return `<div class="qtext">${q.q}</div>${fig}${hint}<div class="ans" id="${pfx}-ans">${a}</div>`;
+}
+function readR(q, pfx) {
+  if (q.type === 'text') return $(pfx + '-in').value;
+  if (q.type === 'single') { const c = document.querySelector(`input[name=${pfx}-o]:checked`); return c ? +c.value : null; }
+  if (q.type === 'multi') return [...document.querySelectorAll(`input[name=${pfx}-o]:checked`)].map(c => +c.value);
+  if (q.type === 'order') return q.items.map((_, k) => $(pfx + '-s' + k).value || null);
+  if (q.type === 'match') return q.items.map((_, k) => { const v = $(pfx + '-s' + k).value; return v === '' ? null : +v; });
+}
+document.addEventListener('click', e => { const f = e.target.closest('figure[data-img]'); if (f) { $('lb').innerHTML = `<img src="${f.dataset.img}" alt="Joonis suurelt">`; $('lb').hidden = false; } else if (e.target.closest('#lb')) $('lb').hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('lb').hidden = true; });
+
+// ---------- ÕPI ----------
+const L = {queue: [], i: 0, cur: null, st: {}, checked: false};
+$('l-topic').innerHTML = `<option value="">Kõik teemad</option>` + TOPICS.map(t => `<option>${esc(t)}</option>`).join('');
+function buildQueue() {
+  const t = $('l-topic').value, f = $('l-filter').value;
+  let list = Q.filter(q => (!t || q.t === t) && (f === 'all' || (f === 'new' && !P[q.id]) || (f === 'wrong' && P[q.id]?.s === 0)));
+  L.queue = shuffle(list); L.i = 0; loadL();
+}
+function loadL(variant) {
+  if (!L.queue.length) { $('l-card').innerHTML = `<h2>Siin pole hetkel küsimusi</h2><p>${$('l-filter').value === 'wrong' ? 'Sul pole valesti vastatud küsimusi – tubli!' : 'Vali teine teema või filter.'}</p>`; $('l-pos').textContent = ''; L.cur = null; return; }
+  const orig = L.queue[L.i];
+  L.cur = variant ? GEN[orig.gen](orig) : orig; L.st = {}; L.checked = false; drawL();
+}
+function drawL() {
+  const q = L.cur, orig = L.queue[L.i], p = P[orig.id];
+  $('l-pos').textContent = `${L.i + 1} / ${L.queue.length}`;
+  const hist = p ? `<span>sinu ajalugu: ${p.r}× õigesti, ${p.w}× valesti</span>` : '';
+  $('l-card').innerHTML = `<div class="meta"><span class="tag">${esc(q.t)}</span><span>${esc(q.src)}</span>${q.variant ? '<span class="tag v">uued numbrid</span>' : ''}${hist}</div>
+   ${renderQ(q, 'l', L.st)}
+   <div class="btns"><button class="b p" id="l-check">Kontrolli</button><button class="b" id="l-show">Näita lahendust</button>${orig.gen && GEN[orig.gen] ? '<button class="b" id="l-var">Sama ülesanne, uued numbrid</button>' : ''}<button class="b r" id="l-next">Järgmine →</button></div>
+   <div id="l-fb"></div>
+   <details class="ex" id="l-ex"><summary>Lahenduskäik</summary>${q.ex}</details>`;
+  $('l-check').onclick = () => checkL();
+  $('l-show').onclick = () => { $('l-ex').open = true; $('l-ex').scrollIntoView({block: 'nearest'}); };
+  $('l-next').onclick = () => { L.i = (L.i + 1) % L.queue.length; if (L.i === 0) L.queue = shuffle(L.queue); loadL(); };
+  if ($('l-var')) $('l-var').onclick = () => loadL(true);
+  const inp = $('l-in'); if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); L.checked ? $('l-next').click() : checkL(); } });
+}
+function checkL() {
+  const q = L.cur, r = readR(q, 'l'); L.st.r = r;
+  const ok = check(q, r);
+  if (!L.checked && !q.variant) mark(L.queue[L.i].id, ok);
+  L.checked = true;
+  $('l-fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? 'Õige!' : 'Vale.'}<span class="c">Õige vastus: <b>${esc(correctText(q))}</b></span></div>`;
+  if (q.type === 'single' || q.type === 'multi') document.querySelectorAll('#l-ans .opt').forEach(o => { const i = +o.dataset.i, right = q.type === 'single' ? i === q.ans : q.ans.includes(i); if (right) o.classList.add('right'); else if (o.querySelector('input').checked) o.classList.add('wrong'); });
+  if (!ok) $('l-ex').open = true;
+}
+$('l-topic').onchange = buildQueue; $('l-filter').onchange = buildQueue;
+
+// ---------- VESTLUS ----------
+const C = {msgs: [], busy: false};
+$('chat').innerHTML = `<h3>Küsi Claude'ilt</h3><p class="sub">Ei saa millestki aru? Küsi – Claude näeb, millise küsimuse juures sa oled.</p>
+ <div id="msgs"><div class="m a">Tere! Küsi julgelt, kui mõni samm jääb segaseks. Näiteks: „Miks pinu kasvab allapoole?“ või „Selgita RotateLC samm-sammult.“</div></div>
+ <div class="chips"><button data-c="Selgita selle ülesande lahendus lihtsamalt, samm-sammult.">Selgita lihtsamalt</button><button data-c="Mis on selle teema põhimõte, mida peaksin eksamiks teadma?">Mis on põhimõte?</button><button data-c="Anna mulle üks sarnane harjutusülesanne (ilma vastuseta), mille ma ise lahendan.">Anna sarnane harjutus</button></div>
+ <form id="cf"><textarea id="cin" rows="2" placeholder="Kirjuta küsimus…"></textarea><button class="b p" id="csend">Saada</button></form>`;
+let sample = null;
+(async () => { try { sample = await window.claude?.use?.('sample'); } catch (e) {} if (!sample) { $('csend').disabled = true; $('cin').placeholder = 'Vestlus pole selles vaates saadaval'; } })();
+function addMsg(cls, text) { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = text; $('msgs').append(d); $('msgs').scrollTop = 1e9; return d; }
+async function ask(text) {
+  if (!text.trim() || C.busy) return;
+  if (!sample) { addMsg('e', 'Vestlus pole selles vaates saadaval. Ava leht claude.ai-s.'); return; }
+  C.busy = true; $('csend').disabled = true; addMsg('u', text); $('cin').value = '';
+  const q = L.cur;
+  const ctx = q ? `PRAEGUNE KÜSIMUS (teema: ${q.t}):\n${strip(q.q)}\n\nÕIGE VASTUS: ${correctText(q)}\n\nLAHENDUSKÄIK RAKENDUSES:\n${strip(q.ex)}${L.st.r != null ? `\n\nÕPILASE VASTUS: ${respText(q, L.st.r)}` : ''}` : 'Õpilane ei ole ühtegi küsimust avanud.';
+  const sys = `Sa oled sõbralik ja kannatlik õpetaja, kes aitab Tartu Ülikooli üliõpilast aine „Arvuti arhitektuur ja riistvara I“ eksamiks (põhiõpik Hamacher et al., Computer Organization and Embedded Systems). Üliõpilane ei ole kursusest eriti aru saanud, seega selgita lihtsalt, konkreetsete arvudega ja samm-sammult. Vasta eesti keeles, lühidalt (kuni ~200 sõna, kui ei paluta pikemalt). Ära kasuta Markdowni pealkirju ega tabeleid; lihtsad nummerdatud sammud sobivad. Kui rakenduse lahenduskäik tundub sulle vale, ütle seda ausalt ja põhjenda.`;
+  C.msgs.push({role: 'user', content: text});
+  const conv = C.msgs.slice(-12).map((m, i, a) => i === a.length - 1 ? {role: 'user', content: `${sys}\n\n${ctx}\n\nÕPILASE KÜSIMUS: ${m.content}`} : m);
+  const out = addMsg('a', '…');
+  try {
+    const res = await sample(conv, {cache: false, onText: ({text}) => { out.textContent = text; $('msgs').scrollTop = 1e9; }});
+    out.textContent = res.text; C.msgs.push({role: 'assistant', content: res.text});
+  } catch (e) {
+    out.remove(); C.msgs.pop();
+    addMsg('e', e?.code === 'rate_limited' ? 'Liiga palju päringuid – proovi hetke pärast uuesti.' : e?.code === 'not_granted' ? 'Vestluse kasutamiseks on vaja luba.' : 'Vastust ei õnnestunud saada. Proovi uuesti.');
+  }
+  C.busy = false; $('csend').disabled = false;
+}
+$('cf').onsubmit = e => { e.preventDefault(); ask($('cin').value); };
+$('cin').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask($('cin').value); } });
+document.querySelector('#chat .chips').onclick = e => { const b = e.target.closest('button'); if (b) ask(b.dataset.c); };
+
+// ---------- TESTI ----------
+let T = null;
+function testSetup() {
+  const v = $('v-test');
+  v.innerHTML = `<div class="t-setup card"><h2 class="big">Testi ennast</h2><p>Küsimused tulevad juhuslikus järjekorras, ilma lahenduskäikudeta. Tulemuse ja lahendused näed lõpus.</p>
+   <label>Teema<br><select id="t-topic"><option value="">Kõik teemad</option>${TOPICS.map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
+   <div><label for="t-n">Küsimuste arv</label><div class="range"><input type="range" id="t-r" min="1" max="${Q.length}" value="20"><input type="number" id="t-n" min="1" max="${Q.length}" value="20" style="width:6em"><button class="b" id="t-all">Kõik</button></div></div>
+   <label class="opt" style="max-width:520px"><input type="checkbox" id="t-var" checked><span><b>Uued numbrid</b> – arvutusülesanded tulevad muudetud arvudega, nagu eksamil. Nii ei saa vastust peast mäletada.</span></label>
+   <div class="btns"><button class="b r" id="t-go">Alusta testi</button></div></div>`;
+  const sync = n => { const max = Q.filter(q => !$('t-topic').value || q.t === $('t-topic').value).length; n = Math.max(1, Math.min(max, +n || 1)); $('t-r').max = max; $('t-n').max = max; $('t-r').value = n; $('t-n').value = n; };
+  $('t-r').oninput = () => sync($('t-r').value); $('t-n').onchange = () => sync($('t-n').value);
+  $('t-all').onclick = () => sync(1e9); $('t-topic').onchange = () => sync($('t-n').value);
+  $('t-go').onclick = () => {
+    const t = $('t-topic').value, n = +$('t-n').value, vr = $('t-var').checked;
+    const qs = shuffle(Q.filter(q => !t || q.t === t)).slice(0, n).map(q => (vr && q.gen && GEN[q.gen]) ? GEN[q.gen](q) : q);
+    T = {qs, i: 0, st: qs.map(() => ({})), done: false}; testDraw();
+  };
+}
+function testDraw() {
+  const v = $('v-test'), q = T.qs[T.i];
+  v.innerHTML = `<div style="max-width:860px"><div class="meta"><b>Küsimus ${T.i + 1} / ${T.qs.length}</b><span class="tag">${esc(q.t)}</span></div><div class="prog"><i style="width:${T.i / T.qs.length * 100}%"></i></div>
+   <div class="card">${renderQ(q, 't', T.st[T.i])}</div>
+   <div class="btns"><button class="b" id="t-prev" ${T.i ? '' : 'disabled'}>← Eelmine</button><button class="b r" id="t-next">${T.i === T.qs.length - 1 ? 'Lõpeta ja vaata tulemust' : 'Järgmine →'}</button><button class="b" id="t-stop">Katkesta</button></div></div>`;
+  const keep = () => { T.st[T.i].r = readR(q, 't'); };
+  $('t-prev').onclick = () => { keep(); T.i--; testDraw(); };
+  $('t-next').onclick = () => { keep(); if (T.i === T.qs.length - 1) testEnd(); else { T.i++; testDraw(); } };
+  $('t-stop').onclick = () => { T = null; testSetup(); };
+  const inp = $('t-in'); if (inp) { inp.focus(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('t-next').click(); } }); }
+}
+function testEnd() {
+  T.done = true;
+  const res = T.qs.map((q, i) => ({q, r: T.st[i].r, ok: check(q, T.st[i].r)}));
+  res.forEach(x => { if (!x.q.variant) mark(x.q.id, x.ok); });
+  const n = res.filter(x => x.ok).length, pct = Math.round(n / res.length * 100);
+  const by = TOPICS.map(t => { const a = res.filter(x => x.q.t === t); return {t, n: a.length, ok: a.filter(x => x.ok).length}; }).filter(x => x.n);
+  const wrongIds = res.filter(x => !x.ok).map(x => x.q.id);
+  $('v-test').innerHTML = `<div class="score"><div class="n">${pct}%</div><div><h2>${n} / ${res.length} õigesti</h2><p>${pct >= 90 ? 'Väga hea – oled eksamiks valmis.' : pct >= 51 ? 'Hea algus. Vaata vead üle ja korda neid.' : 'Vaata lahenduskäigud allpool läbi ja harjuta Õpi-režiimis.'}</p>
+   <div class="btns"><button class="b r" id="t-again">Uus test</button>${wrongIds.length ? '<button class="b p" id="t-wrong">Korda valesti vastatuid</button>' : ''}</div></div></div>
+   <h3 style="margin-bottom:18px">Teemade kaupa</h3><div class="tb">${by.map(x => `<span>${esc(x.t)}</span><div class="bk"><i style="width:${x.ok / x.n * 100}%"></i></div><span>${x.ok}/${x.n}</span>`).join('')}</div>
+   <h3 style="margin:48px 0 18px">Kõik vastused</h3>${res.map((x, i) => `<div class="rv"><h4><span class="mk ${x.ok ? 'ok' : 'no'}">${x.ok ? '✓' : '✗'}</span>${i + 1}. ${esc(x.q.t)}</h4><div class="qtext">${x.q.q}</div>${x.q.img ? `<figure data-img="img/${x.q.img}.jpg"><img src="img/${x.q.img}.jpg" alt="Küsimuse joonis" loading="lazy"></figure>` : ''}<p class="yours">Sinu vastus: ${esc(respText(x.q, x.r))}<br>Õige vastus: <b style="color:var(--ink)">${esc(correctText(x.q))}</b></p><details class="ex" ${x.ok ? '' : 'open'}><summary>Lahenduskäik</summary>${x.q.ex}</details></div>`).join('')}`;
+  $('t-again').onclick = () => { T = null; testSetup(); };
+  if ($('t-wrong')) $('t-wrong').onclick = () => { const qs = shuffle(res.filter(x => !x.ok).map(x => x.q)); T = {qs, i: 0, st: qs.map(() => ({})), done: false}; testDraw(); };
+  scrollTo(0, 0);
+}
+
+// ---------- ÜLEVAADE ----------
+function overDraw() {
+  const rows = TOPICS.map(t => { const a = Q.filter(q => q.t === t); return {t, n: a.length, tried: a.filter(q => P[q.id]).length, ok: a.filter(q => P[q.id]?.s === 1).length}; });
+  $('v-over').innerHTML = `<div class="ov"><h2>Kuidas seda kõige tõhusamalt kasutada</h2>
+   <div class="tips"><div><b>1. Õpi teema kaupa</b>Vali Õpi-vaates üks teema. Proovi enne ise vastata ja alles siis ava lahenduskäik – meenutamine jätab asja paremini meelde kui lugemine.</div>
+   <div><b>2. Uued numbrid</b>Eksamil on samad ülesandetüübid teiste arvudega. Kui said vastuse õigeks, vajuta „Sama ülesanne, uued numbrid“ ja lahenda veel 2–3 korda.</div>
+   <div><b>3. Korda vigu</b>Filter „valesti vastatud“ näitab ainult neid, mis läksid viimati valesti. Tee neid järgmisel päeval uuesti.</div>
+   <div><b>4. Proovieksam</b>Paar päeva enne eksamit tee Testi-vaates kõik küsimused uute numbritega. Eesmärk: üle 90%.</div></div>
+   <h2>Edenemine teemade kaupa</h2><p class="pos">Salvestub ainult selles brauseris. Tulp näitab viimati õigesti vastatud küsimuste osa.</p>
+   <div class="tb" style="margin-top:12px">${rows.map(x => `<span>${esc(x.t)} <small style="color:var(--mut)">(${x.n})</small></span><div class="bk"><i style="width:${x.ok / x.n * 100}%"></i></div><span>${x.ok}/${x.n}</span>`).join('')}</div>
+   <div class="btns" style="margin-top:24px"><button class="b" id="o-reset">Nulli minu edenemine</button><span class="pos" id="o-msg"></span></div></div>`;
+  $('o-reset').onclick = e => { if (e.target.dataset.c) { P = {}; save(); stats(); overDraw(); } else { e.target.dataset.c = 1; e.target.textContent = 'Kindel? Vajuta uuesti'; } };
+}
+
+// ---------- vaated ----------
+function show(v) {
+  for (const [t, s] of [['learn', 'v-learn'], ['test', 'v-test'], ['over', 'v-over']]) { $('tab-' + t).setAttribute('aria-selected', t === v); $(s).hidden = t !== v; }
+  if (v === 'test' && !T) testSetup();
+  if (v === 'over') overDraw();
+}
+$('tab-learn').onclick = () => show('learn'); $('tab-test').onclick = () => show('test'); $('tab-over').onclick = () => show('over');
+addEventListener('claude:export', e => e.detail.setRows('#app', Q.map(q => ({Teema: q.t, Allikas: q.src, Küsimus: strip(q.q), 'Õige vastus': correctText(q)}))));
+
+stats(); buildQueue();
+}
+</script>
+</body>
+</html>
